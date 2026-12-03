@@ -1,0 +1,38 @@
+# credits to Joshua Rayton, whose 60-byte version this beats by one byte
+# https://github.com/joshuarayton/smallest-hello-world
+# credits to Brian Raiter <breadbox@muppetlabs.com>
+# https://www.muppetlabs.com/~breadbox/software/tiny/
+# https://www.muppetlabs.com/~breadbox/software/tiny/hello.asm.txt
+
+# *field  Linux checks it against one fixed value
+# -field  Linux uses it, but accepts a range of values
+#  field  Linux ignores it
+
+# 0x0
+# *magic                     class data version osabi abiversion padding                          | ELF header
+#   |inc ebp dec esp inc esi push word  value         push       value       mov bl value mov ebp | text
+#                                      |!       \n   |          |o  r  l  d |                     | data
+  7f 45      4c      46      66    68   21      0a    68         6f 72 6c 64 b3     04    bd
+
+# 0x10
+# *type *machine version              -entry   -phoff   | ELF header
+#                                    |*type    -offset  | Program header
+# value          mov dl value jmp +12|                  | text
+  0300  0300     b2     0e    eb  0c  01000000 18000000
+
+# 0x20
+# shoff    flags         ehsize      *phentsize *phnum shentsize  | ELF header
+# -vaddr   paddr         -filesz                -memsz            | Program header
+#         |push value       test eax value             push value | text
+#              |o  ,     W |                               |H     | data
+  18000000 68   6f 2c 20 57 a9       2000       0100   68   48
+
+# 0x30
+# shnum shstrndx|                                                 | ELF header
+# -flags         align                              |             | Program header
+#          mov ecx esp xchg eax esi xchg eax ebx int value jmp -6 | text
+# e  l  l |                                                       | data
+  65 6c 6c 89    e1    96           93           cd  80    eb  fa
+
+# 0x3b
+
